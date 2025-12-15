@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Team Mission Control Console</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="script.js"></script>
+</head>
+<body>
+    
+    <audio id="buttonClickSound" src="button_click.wav"></audio>
+    <audio id="maydayAlarmSound" src="mayday_alarm.wav"></audio>
+            <div class="app-shell console-glow">
+        <header class="status-bar">
+            <div class="status-left">
+                <span class="status-label">Mission Status:</span>
+                <span id="missionStatus" class="status-value offline">OFFLINE</span>
+            </div>
+            <div class="status-center">
+                <span class="status-label">Countdown:</span>
+                <span id="countdownTimer" class="timer-display">15:00</span>
+            </div>
+            <div class="status-right">
+                <button id="showSetupBtn" class="primary-btn">Show Setup ▾</button>
+                <button id="maydayBtn" class="danger-btn">MAYDAY</button>
+                <button id="resetBtn" class="secondary-btn">Reset</button>
+            </div>
+        </header>
+
+        <main>
+            <section id="missionSetupPanel" class="panel mission-setup collapsed">
+                <div class="panel-header">
+                    <h2>Mission Setup (Facilitator Only)</h2>
+                    <span class="panel-subtitle">Access required before each mission</span>
+                </div>
+                <div id="missionSetupInner" class="panel-inner">
+                    <div id="setupLockOverlay" class="lock-overlay hidden">
+                        <div class="lock-message">
+                            <p class="lock-title">Mission Active</p>
+                            <p class="lock-text">Setup is locked during an active mission. Press <strong>Reset</strong> to configure a new mission.</p>
+                        </div>
+                    </div>
+
+                    <div id="passwordGate" class="password-gate">
+                        <p class="password-label">Facilitator Access Required</p>
+                        <div class="password-row">
+                            <label for="facilitatorPassword">Password:</label>
+                            <input id="facilitatorPassword" type="password" autocomplete="off" />
+                            <button id="unlockBtn" class="primary-btn">Unlock</button>
+                        </div>
+                        <p id="passwordError" class="error-text"></p>
+                        <div class="timer-config">
+                            <label for="missionMinutes">Mission Duration (minutes):</label>
+                            <input id="missionMinutes" type="number" min="1" max="60" value="15" />
+                        </div>
+                    </div>
+
+                    <div id="setupBody" class="setup-body hidden">
+                        <div class="setup-actions">
+                            <button id="applySetupBtn" class="secondary-btn small-btn">Apply Setup to Console</button>
+                            <span id="applySetupStatus" class="apply-status"></span>
+                        </div>
+
+                        <div class="astronaut-link-row">
+                            <button id="generateAstronautLinkBtn" type="button" class="secondary-btn small-btn">
+                                Generate Astronaut Link
+                            </button>
+                            <label class="astronaut-link-input">
+                                Astronaut Link (share with console player):
+                                <input id="astronautLinkOutput" type="text" readonly
+                                       placeholder="Apply setup, then click &quot;Generate Astronaut Link&quot;" />
+                            </label>
+                            <button id="emailAstronautLinkBtn" type="button" class="secondary-btn small-btn">
+                                Email Astronaut Link
+                            </button>
+                        </div>
+
+                        <div class="manual-actions-row">
+                            <button id="generateManualsBtn" type="button" class="secondary-btn small-btn">
+                                Generate Manuals
+                            </button>
+                            <a id="downloadManualLink" href="#" download="mission_manuals.html" class="download-link hidden">
+                                Download Latest Manuals
+                            </a>
+                        </div>
+
+                        <div class="setup-grid">
+                            <!-- Wiring Panels -->
+                            
+                            <div class="setup-card">
+                                <h3>Wiring Panel Alpha (A-1)</h3>
+                                <label>Number of Wires (3–6):
+                                    <input type="number" id="alphaWireCount" min="3" max="6" value="3" />
+                                </label>
+                                <label class="auto-wire-toggle">
+                                    <input type="checkbox" id="alphaAutoColors" checked />
+                                    Auto-populate wire colors
+                                </label>
+                                <div class="wire-color-list">
+                                    <label>Wire 1 Color:
+                                        <select id="alphaWireColor1" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 2 Color:
+                                        <select id="alphaWireColor2" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 3 Color:
+                                        <select id="alphaWireColor3" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 4 Color:
+                                        <select id="alphaWireColor4" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 5 Color:
+                                        <select id="alphaWireColor5" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 6 Color:
+                                        <select id="alphaWireColor6" class="wire-color-select"></select>
+                                    </label>
+                                </div>
+                                <label>Correct wire(s) to cut (e.g., 1,3-4):
+                                    <input type="text" id="alphaSolution" />
+                                </label>
+                                <label>Manual Question:
+                                    <input type="text" id="alphaQuestion" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="alphaAnswer" />
+                                </label>
+                                <label><input type="checkbox" id="alphaManual" /> Manual Instructions</label>
+                                <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="alphaInstructions" rows="3"></textarea>
+                                </label>
+                            </div>
+
+                            <div class="setup-card">
+                                <h3>Wiring Panel Beta (A-2)</h3>
+                                <label>Number of Wires (3–6):
+                                    <input type="number" id="betaWireCount" min="3" max="6" value="3" />
+                                </label>
+                                <label class="auto-wire-toggle">
+                                    <input type="checkbox" id="betaAutoColors" checked />
+                                    Auto-populate wire colors
+                                </label>
+                                <div class="wire-color-list">
+                                    <label>Wire 1 Color:
+                                        <select id="betaWireColor1" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 2 Color:
+                                        <select id="betaWireColor2" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 3 Color:
+                                        <select id="betaWireColor3" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 4 Color:
+                                        <select id="betaWireColor4" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 5 Color:
+                                        <select id="betaWireColor5" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 6 Color:
+                                        <select id="betaWireColor6" class="wire-color-select"></select>
+                                    </label>
+                                </div>
+                                <label>Correct wire(s) to cut (e.g., 1,3-4):
+                                    <input type="text" id="betaSolution" />
+                                </label>
+                                <label>Manual Question:
+                                    <input type="text" id="betaQuestion" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="betaAnswer" />
+                                </label>
+                                <label><input type="checkbox" id="betaManual" /> Manual instructions</label>
+                                <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="betaInstructions" rows="3"></textarea>
+                                </label>
+                            </div>
+
+                            <div class="setup-card">
+                                <h3>Wiring Panel Gamma (A-3)</h3>
+                                <label>Number of Wires (3–6):
+                                    <input type="number" id="gammaWireCount" min="3" max="6" value="3" />
+                                </label>
+                                <label class="auto-wire-toggle">
+                                    <input type="checkbox" id="gammaAutoColors" checked />
+                                    Auto-populate wire colors
+                                </label>
+                                <div class="wire-color-list">
+                                    <label>Wire 1 Color:
+                                        <select id="gammaWireColor1" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 2 Color:
+                                        <select id="gammaWireColor2" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 3 Color:
+                                        <select id="gammaWireColor3" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 4 Color:
+                                        <select id="gammaWireColor4" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 5 Color:
+                                        <select id="gammaWireColor5" class="wire-color-select"></select>
+                                    </label>
+                                    <label>Wire 6 Color:
+                                        <select id="gammaWireColor6" class="wire-color-select"></select>
+                                    </label>
+                                </div>
+                                <label>Correct wire(s) to cut (e.g., 1,3-4):
+                                    <input type="text" id="gammaSolution" />
+                                </label>
+                                <label>Manual Question:
+                                    <input type="text" id="gammaQuestion" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="gammaAnswer" />
+                                </label>
+                                <label><input type="checkbox" id="gammaManual" />  Manual Instructions</label>
+                                <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="gammaInstructions" rows="3"></textarea>
+                                </label>
+                            </div>
+<div class="setup-card">
+                                <h3>Cosmic Symbols Array I (B-1)</h3>
+                                <p class="small-note">Select up to 4 symbols in the correct pattern order.</p>
+                                <div class="symbol-select-row">
+                                    <select id="cosmic1Symbol1" class="symbol-select"></select>
+                                    <select id="cosmic1Symbol2" class="symbol-select"></select>
+                                    <select id="cosmic1Symbol3" class="symbol-select"></select>
+                                    <select id="cosmic1Symbol4" class="symbol-select"></select>
+                                </div>
+                                <label>Manual Question:
+                                    <input type="text" id="cosmic1Question" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="cosmic1Answer" />
+                                </label>
+                                <label><input type="checkbox" id="cosmic1Manual" /> Manual instructions </label>
+                            <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="cosmic1Instructions" rows="3"></textarea>
+                                </label>
+                            </div>
+
+                            <div class="setup-card">
+                                <h3>Cosmic Symbols Array II (B-2)</h3>
+                                <p class="small-note">Select up to 4 symbols in the correct pattern order.</p>
+                                <div class="symbol-select-row">
+                                    <select id="cosmic2Symbol1" class="symbol-select"></select>
+                                    <select id="cosmic2Symbol2" class="symbol-select"></select>
+                                    <select id="cosmic2Symbol3" class="symbol-select"></select>
+                                    <select id="cosmic2Symbol4" class="symbol-select"></select>
+                                </div>
+                                <label>Manual Question:
+                                    <input type="text" id="cosmic2Question" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="cosmic2Answer" />
+                                </label>
+                                <label><input type="checkbox" id="cosmic2Manual" /> Manual Instructions</label>
+                            <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="cosmic2Instructions" rows="3"></textarea>
+                                </label>
+                            </div>
+
+                            <!-- Thruster Calibration -->
+                            <div class="setup-card">
+                                <h3>Thruster Calibration Port I (C-1)</h3>
+                                <label>Target Thruster % (0–100):
+                                    <input type="number" id="thruster1Target" min="0" max="100" value="50" />
+                                </label>
+                                <label>Manual Question:
+                                    <input type="text" id="thruster1Question" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="thruster1Answer" />
+                                </label>
+                                <label><input type="checkbox" id="thruster1Manual" /> Manual Instructions</label>
+                            <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="thruster1Instructions" rows="3"></textarea>
+                                </label>
+                            </div>
+
+                            <div class="setup-card">
+                                <h3>Thruster Calibration Port II (C-2)</h3>
+                                <label>Target Thruster % (0–100):
+                                    <input type="number" id="thruster2Target" min="0" max="100" value="50" />
+                                </label>
+                                <label>Manual Question:
+                                    <input type="text" id="thruster2Question" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="thruster2Answer" />
+                                </label>
+                                <label><input type="checkbox" id="thruster2Manual" /> Manual Instructions</label>
+                            <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="thruster2Instructions" rows="3"></textarea>
+                                </label>
+                            </div>
+
+                            <!-- Frequency Alignment -->
+                            <div class="setup-card">
+                                <h3>Frequency Alignment Bank I (D-1)</h3>
+                                <div class="frequency-row">
+                                    <label>Channel 1:
+                                        <input type="text" id="freq1Ch1" />
+                                    </label>
+                                    <label>Channel 2:
+                                        <input type="text" id="freq1Ch2" />
+                                    </label>
+                                    <label>Channel 3:
+                                        <input type="text" id="freq1Ch3" />
+                                    </label>
+                                </div>
+                                <label>Manual Question:
+                                    <input type="text" id="freq1Question" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="freq1Answer" />
+                                </label>
+                                <label><input type="checkbox" id="freq1Manual" /> Manual Instructions</label>
+                            <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="freq1Instructions" rows="3"></textarea>
+                                </label>
+                            </div>
+
+                            <div class="setup-card">
+                                <h3>Frequency Alignment Bank II (D-2)</h3>
+                                <div class="frequency-row">
+                                    <label>Channel 1:
+                                        <input type="text" id="freq2Ch1" />
+                                    </label>
+                                    <label>Channel 2:
+                                        <input type="text" id="freq2Ch2" />
+                                    </label>
+                                    <label>Channel 3:
+                                        <input type="text" id="freq2Ch3" />
+                                    </label>
+                                </div>
+                                <label>Manual Question:
+                                    <input type="text" id="freq2Question" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="freq2Answer" />
+                                </label>
+                                <label><input type="checkbox" id="freq2Manual" /> Manual Instructions</label>
+                            <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="freq2Instructions" rows="3"></textarea>
+                                </label>
+                            </div>
+
+                            <!-- Life Support Control -->
+                            <div class="setup-card">
+                                <h3>Life Support Control (E-5)</h3>
+                                <fieldset class="life-support-config">
+                                    <legend>Toggle States</legend>
+                                    <label><input type="checkbox" id="lsO2" checked /> O₂ On</label>
+                                    <label><input type="checkbox" id="lsCO2" checked /> CO₂ Scrubbers On</label>
+                                    <label><input type="checkbox" id="lsTemp" /> Thermal Control On</label>
+                                </fieldset>
+                                <label>Mode Selection:
+                                    <select id="lsMode">
+                                        <option value="Active">Active</option>
+                                        <option value="Passive">Passive</option>
+                                        <option value="Emergency">Emergency</option>
+                                    </select>
+                                </label>
+                                <label>Manual Question:
+                                    <input type="text" id="lsQuestion" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="lsAnswer" />
+                                </label>
+                                <label><input type="checkbox" id="lsManual" /> Manual Instructions</label>
+                            <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="lsInstructions" rows="3"></textarea>
+                                </label>
+                            </div>
+
+                            <!-- Final Override -->
+                            <div class="setup-card">
+                                <h3>Final Override Keypad (F-0)</h3>
+                                <label>4-digit Override Code:
+                                    <input type="text" id="overrideCode" maxlength="4" />
+                                </label>
+                                <label>Manual Question:
+                                    <input type="text" id="overrideQuestion" />
+                                </label>
+                                <label>Correct Answer:
+                                    <input type="text" id="overrideAnswer" />
+                                </label>
+                                <label><input type="checkbox" id="overrideManual" /> Manual Instructions</label>
+                            <label class="manual-box hidden">Manual Instructions:
+                                    <textarea id="overrideInstructions" rows="3"></textarea>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel console-panel">
+                <div class="panel-header">
+                    <h2>Astronaut Console</h2>
+                    <span class="panel-subtitle">Describe what you see. Mission Control will guide you.</span>
+                </div>
+                <div class="console-outer">
+                    <div class="console-background"></div>
+                    <div id="modulesGrid" class="modules-grid">
+                        <!-- Row 1 -->
+                        <div id="module-wiring-alpha" class="module-card wiring-module">
+                            <h3>Wiring Panel Alpha (A-1)</h3>
+                            <div class="module-body">
+                                <div class="wires-container" id="alphaWiresContainer"></div>
+                                <div class="module-status" id="alphaStatus">Awaiting input…</div>
+                            </div>
+                        </div>
+
+                        <div id="module-wiring-beta" class="module-card wiring-module">
+                            <h3>Wiring Panel Beta (A-2)</h3>
+                            <div class="module-body">
+                                <div class="wires-container" id="betaWiresContainer"></div>
+                                <div class="module-status" id="betaStatus">Awaiting input…</div>
+                            </div>
+                        </div>
+
+                        <div id="module-wiring-gamma" class="module-card wiring-module">
+                            <h3>Wiring Panel Gamma (A-3)</h3>
+                            <div class="module-body">
+                                <div class="wires-container" id="gammaWiresContainer"></div>
+                                <div class="module-status" id="gammaStatus">Awaiting input…</div>
+                            </div>
+                        </div>
+
+                        <div id="module-cosmic-1" class="module-card symbol-module">
+                            <h3>Cosmic Symbols Array I (B-1)</h3>
+                            <div class="module-body">
+                                <div class="symbols-display" id="cosmic1Display"></div>
+                                <div class="symbol-controls">
+                                    <button id="cosmic1Reset" class="tiny-btn">Reset Sequence</button>
+                                </div>
+                                <div class="module-status" id="cosmic1Status">Awaiting sequence…</div>
+                            </div>
+                        </div>
+
+                        <!-- Row 2 -->
+                        <div id="module-cosmic-2" class="module-card symbol-module">
+                            <h3>Cosmic Symbols Array II (B-2)</h3>
+                            <div class="module-body">
+                                <div class="symbols-display" id="cosmic2Display"></div>
+                                <div class="symbol-controls">
+                                    <button id="cosmic2Reset" class="tiny-btn">Reset Sequence</button>
+                                </div>
+                                <div class="module-status" id="cosmic2Status">Awaiting sequence…</div>
+                            </div>
+                        </div>
+
+                        <div id="module-thruster-1" class="module-card thruster-module">
+                            <h3>Thruster Calibration Port I (C-1)</h3>
+                            <div class="module-body">
+                                <div class="thruster-controls">
+                                    <input type="range" id="thruster1Slider" min="0" max="100" value="0" />
+                                    <span id="thruster1Value">0%</span>
+                                </div>
+                                <button id="thruster1Lock" class="tiny-btn">Lock In</button>
+                                <div class="module-status" id="thruster1Status">Awaiting calibration…</div>
+                            </div>
+                        </div>
+
+                        <div id="module-thruster-2" class="module-card thruster-module">
+                            <h3>Thruster Calibration Port II (C-2)</h3>
+                            <div class="module-body">
+                                <div class="thruster-controls">
+                                    <input type="range" id="thruster2Slider" min="0" max="100" value="0" />
+                                    <span id="thruster2Value">0%</span>
+                                </div>
+                                <button id="thruster2Lock" class="tiny-btn">Lock In</button>
+                                <div class="module-status" id="thruster2Status">Awaiting calibration…</div>
+                            </div>
+                        </div>
+
+                        <div id="module-frequency-1" class="module-card frequency-module">
+                            <h3>Frequency Alignment Bank I (D-1)</h3>
+                            <div class="module-body">
+                                <div class="freq-inputs">
+                                    <input type="text" id="freq1Input1" placeholder="Ch 1" />
+                                    <input type="text" id="freq1Input2" placeholder="Ch 2" />
+                                    <input type="text" id="freq1Input3" placeholder="Ch 3" />
+                                </div>
+                                <button id="freq1Align" class="tiny-btn">Align</button>
+                                <div class="module-status" id="freq1Status">Awaiting frequencies…</div>
+                            </div>
+                        </div>
+
+                        <!-- Row 3 -->
+                        <div id="module-frequency-2" class="module-card frequency-module">
+                            <h3>Frequency Alignment Bank II (D-2)</h3>
+                            <div class="module-body">
+                                <div class="freq-inputs">
+                                    <input type="text" id="freq2Input1" placeholder="Ch 1" />
+                                    <input type="text" id="freq2Input2" placeholder="Ch 2" />
+                                    <input type="text" id="freq2Input3" placeholder="Ch 3" />
+                                </div>
+                                <button id="freq2Align" class="tiny-btn">Align</button>
+                                <div class="module-status" id="freq2Status">Awaiting frequencies…</div>
+                            </div>
+                        </div>
+
+                        <div id="module-life-support" class="module-card life-support-module">
+                            <h3>Life Support Control (E-5)</h3>
+                            <div class="module-body">
+                                <div class="life-toggle-row">
+                                    <label><input type="checkbox" id="lsO2Toggle" /> O₂</label>
+                                    <label><input type="checkbox" id="lsCO2Toggle" /> CO₂ Scrubbers</label>
+                                    <label><input type="checkbox" id="lsTempToggle" /> Thermal</label>
+                                </div>
+                                <div class="life-mode-row">
+                                    <label>Mode:
+                                        <select id="lsModeSelect">
+                                            <option value="Active">Active</option>
+                                            <option value="Passive">Passive</option>
+                                            <option value="Emergency">Emergency</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <button id="lsApply" class="tiny-btn">Apply State</button>
+                                <div class="module-status" id="lsStatus">Awaiting configuration…</div>
+                            </div>
+                        </div>
+
+                        <div id="module-override" class="module-card override-module">
+                            <h3>Final Override Keypad (F-0)</h3>
+                            <div class="module-body">
+                                <div class="override-display" id="overrideDisplay">----</div>
+                                <div class="keypad-grid">
+                                    <button class="keypad-btn" data-key="1">1</button>
+                                    <button class="keypad-btn" data-key="2">2</button>
+                                    <button class="keypad-btn" data-key="3">3</button>
+                                    <button class="keypad-btn" data-key="4">4</button>
+                                    <button class="keypad-btn" data-key="5">5</button>
+                                    <button class="keypad-btn" data-key="6">6</button>
+                                    <button class="keypad-btn" data-key="7">7</button>
+                                    <button class="keypad-btn" data-key="8">8</button>
+                                    <button class="keypad-btn" data-key="9">9</button>
+                                    <button class="keypad-btn" data-key="0">0</button>
+                                    <button class="keypad-btn action" data-key="clear">Clear</button>
+                                    <button class="keypad-btn action" data-key="enter">Enter</button>
+                                </div>
+                                <div class="module-status" id="overrideStatus">Awaiting override…</div>
+                            </div>
+                        </div>
+
+                        <div id="module-dummy" class="module-card dummy-module">
+                            <h3>Auxiliary System Monitor</h3>
+                            <div class="module-body">
+                                <div class="dummy-lights">
+                                    <span class="dummy-light"></span>
+                                    <span class="dummy-light"></span>
+                                    <span class="dummy-light"></span>
+                                </div>
+                                <div class="dummy-telemetry" id="dummyTelemetry">
+                                    SYS-CHK: OK<br/>
+                                    O₂ LVL: 98%<br/>
+                                    CO₂ SCRUB: NOMINAL<br/>
+                                    THR: 31% / 67% / 12%<br/>
+                                    FREQ: 817 / 442 / 993<br/>
+                                </div>
+                                <div class="module-status subtle">No input required.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="online-lever-row">
+                        <div class="lever-label">
+                            <div class="lever-title">SYSTEM POWER LEVER</div>
+                            <div class="lever-sub">Flip to ONLINE to finalize mission</div>
+                        </div>
+                        <label class="lever-switch">
+                            <input type="checkbox" id="onlineLever" />
+                            <span class="lever-track"></span>
+                            <span class="lever-state" id="onlineLeverState">OFFLINE</span>
+                        </label>
+                    </div>
+
+                    <div id="missionBanner" class="mission-banner hidden">
+                        <div class="mission-banner-track">
+                            <span id="missionBannerText">MISSION COMPLETED</span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+        </div>
+    </div>
+</body>
+</html>
